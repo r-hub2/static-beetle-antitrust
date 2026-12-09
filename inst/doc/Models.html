@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Economic models and calibration</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+<script>// Hide empty <a> tag within highlighted CodeBlock for screen reader accessibility (see https://github.com/jgm/pandoc/issues/6352#issuecomment-626106786) -->
+// v0.0.1
+// Written by JooYoung Seo (jooyoung@psu.edu) and Atsushi Yasumoto on June 1st, 2020.
+
+document.addEventListener('DOMContentLoaded', function() {
+  const codeList = document.getElementsByClassName("sourceCode");
+  for (var i = 0; i < codeList.length; i++) {
+    var linkList = codeList[i].getElementsByTagName('a');
+    for (var j = 0; j < linkList.length; j++) {
+      if (linkList[j].innerHTML === "") {
+        linkList[j].setAttribute('aria-hidden', 'true');
+      }
+    }
+  }
+});
+</script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+
+
+<style type="text/css">
+  code {
+    white-space: pre;
+  }
+  .sourceCode {
+    overflow: visible;
+  }
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Economic models and calibration</h1>
+
+
+
+<p>Two analysts can agree on the prices, market shares and margins observed before a merger and still predict different price increases. One might expect most customers who stop buying from A to switch to its merger partner, B. The other might expect them to leave the market. Even if the analysts agree about where those sales go, the incentive to raise A’s price depends on how firms compete. We begin with the Bertrand pricing game to show how these assumptions enter a calibration, then consider how the analysis changes when firms choose quantities, submit bids or bargain with buyers. The <a href="Workflow.html">workflow vignette</a> applies the Bertrand model to a three-product merger.</p>
+<div id="choosing-a-model-from-your-data" class="section level2">
+<h2>Choosing a model from your data</h2>
+<p>Several models can reproduce the same baseline. Start with how firms compete and what the observations measure, then use the linked sections to check which additional restrictions the calibration requires.</p>
+<table>
+<colgroup>
+<col width="50%"></col>
+<col width="50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">What do you observe?</th>
+<th align="left">Which models should you consider?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Prices, unit sales and some margins for differentiated products</td>
+<td align="left"><a href="#logit-and-nested-logit">Logit or nested Logit</a> uses quantity shares. With evidence on diversion, consider <a href="#linear-and-log-linear">linear or log-linear demand</a>.</td>
+</tr>
+<tr class="even">
+<td align="left">Prices, expenditure shares and margins</td>
+<td align="left"><a href="#ces-and-nested-ces">CES or nested CES</a> models substitution in expenditure. <a href="#la-aids-pcaids-and-nested-pcaids">AIDS and PCAIDS</a> use restrictions on how budget shares change with prices.</td>
+</tr>
+<tr class="odd">
+<td align="left">Prices, quantity shares, the outside share and several informative margins</td>
+<td align="left"><a href="#blp-and-the-numerical-integration-rule">Random-coefficients Logit</a> lets consumers differ in price sensitivity. The margin profile shows how well the data distinguish degrees of heterogeneity.</td>
+</tr>
+<tr class="even">
+<td align="left">Plant outputs and a common price in each market, with plant margins or market elasticities</td>
+<td align="left"><a href="#price-setting-quantity-setting-and-an-atomistic-benchmark">Cournot or Stackelberg</a> suits firms that choose output. Leadership requires a reason to treat some firms as moving first.</td>
+</tr>
+<tr class="odd">
+<td align="left">Contract win frequencies and payments, or information about negotiated prices and bargaining power</td>
+<td align="left"><a href="#procurement-auctions-and-bargaining">Auctions and bargaining</a> distinguish the payment on a winning bid from the price a buyer and seller negotiate given their alternatives.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="identification-from-market-data" class="section level2">
+<h2>Identification from market data</h2>
+<p>The Bertrand model assumes that firms simultaneously set their products’ prices in order to maximize their profits. In the basic model each product has its own constant marginal cost. Consider a firm deciding whether to raise the price of product <span class="math inline">\(i\)</span>. It earns more on the units it continues to sell, but loses the margin on the units customers buy elsewhere. If the firm also owns one of the alternatives, it recaptures some of those lost sales. A merger can therefore make a price increase profitable even when neither costs nor consumers’ preferences have changed.</p>
+<p>Let <span class="math inline">\(p_i\)</span>, <span class="math inline">\(q_i(p)\)</span> and <span class="math inline">\(c_i\)</span> denote product <span class="math inline">\(i\)</span>’s price, quantity demanded and marginal cost. With no binding capacity constraint and with sellers retaining all revenue, an interior optimum satisfies</p>
+<p><span class="math display">\[
+\Omega_{ii}q_i(p)+\sum_j\Omega_{ij}(p_j-c_j)
+                  \frac{\partial q_j}{\partial p_i}=0.
+\]</span></p>
+<p>Here <span class="math inline">\(\Omega_{ij}\)</span> is the weight on product <span class="math inline">\(j\)</span>’s profit in the decision about <span class="math inline">\(i\)</span>’s price. For a single-product firm with full ownership, only the own-price derivative appears in the sum. For a multiproduct firm, a price increase can also generate sales of its other products. Each additional sale enters the equation at the level margin, <span class="math inline">\(p_j-c_j\)</span>, on the product the customer buys.</p>
+<p>Prices and quantities alone tell us where demand passes through the observed market, but say little about how many customers would leave after a price increase. An observed proportional margin <span class="math inline">\(m_i=(p_i-c_i)/p_i\)</span> gives us information about that response. For example, a single-product firm earning a large margin would find a further price increase unprofitable only if enough sales were at risk. Calibration uses such restrictions to recover demand parameters. Given the resulting demand derivatives and baseline ownership, the pricing equations can in turn recover costs for products whose margins were unavailable. Enter an unobserved margin as <code>NA</code> where the constructor allows it. Entering zero would tell the calibration that the product was sold at marginal cost.</p>
+<p>The <em>quantity diversion</em> from product <span class="math inline">\(i\)</span> to product <span class="math inline">\(j\)</span> is the fraction of <span class="math inline">\(i\)</span>’s lost unit sales that switch to <span class="math inline">\(j\)</span> due to a price increase in <span class="math inline">\(i\)</span>. For a marginal price increase this fraction is <span class="math inline">\(D^q_{ij}=-(\partial q_j/\partial p_i)/(\partial q_i/\partial p_i)\)</span>. Read across row <span class="math inline">\(i\)</span> of a diversion matrix to follow its departing customers. The diagonal is <span class="math inline">\(-1\)</span> by convention. To find the same price change in an elasticity matrix, read down column <span class="math inline">\(i\)</span>, since row <span class="math inline">\(j\)</span> records the quantity that responds. Bertrand’s <code>diversion(revenue = TRUE)</code> values the lost and gained units at prevailing prices, giving <span class="math inline">\(D^{PW}_{ij}=D^q_{ij}p_j/p_i\)</span>. Measuring the change in revenue itself would also credit the higher price received on the units of <span class="math inline">\(i\)</span> still sold. The AIDS family uses a budget-share measure, described below.</p>
+<p>Choose observations in the units of the demand model. Logit shares count buyers, whereas CES and AIDS shares measure spending. When an outside option has a known share, keep it in the denominator of the shares for those models that include it. For Logit and BLP, <code>insideSize</code> records the physical units sold by all inside firms together. For CES and AIDS it records their combined expenditure. LA-AIDS can also use shares without price levels to predict proportional price changes. A homogeneous-product Cournot model needs to know which plants supply each market, so it accepts a plant-by-product quantity matrix even when several plants have the same owner.</p>
+<p>There are two useful checks after calibration. First, compare observed and implied margins. Several observed margins may put different restrictions on a single price coefficient, in which case the fitted value is a compromise. Conversely, several parameter vectors may reproduce the same observations almost equally well. Changing starting values, examining the objective or varying an uncertain input can reveal how much that ambiguity matters. Second, check how closely the simulated prices or quantities satisfy the equilibrium conditions for the fitted parameters. For most of the demand systems in the Bertrand model, there is no closed-form solution for equilibrium prices. A small first-order residual shows that the solver found a stationary point. It does not establish that the prices maximize profits or that the equilibrium is unique. Practitioners can try different <code>priceStart</code> values and, where supported, request a local maximum check with <code>isMax</code>. Statistical uncertainty about the original observations requires additional data and a sampling model.</p>
+</div>
+<div id="demand-specifications" class="section level2">
+<h2>Demand specifications</h2>
+<div id="linear-and-log-linear" class="section level3">
+<h3>Linear and Log-linear</h3>
+<p>In a linear demand system, <span class="math inline">\(q=a+Bp\)</span>, a one-dollar price increase has the same effect on units demanded at every price. A market with <span class="math inline">\(n\)</span> products has <span class="math inline">\(n^2\)</span> slopes in <span class="math inline">\(B\)</span>, far more than can ordinarily be recovered from one observation per product. Diversion information helps fill the gap. If product <span class="math inline">\(i\)</span> loses ten units for every dollar increase in its price and three of those units go to <span class="math inline">\(j\)</span>, the corresponding cross-price slope is three. In general, <span class="math inline">\(B_{ji}=-D^q_{ij}B_{ii}\)</span>. The default allocates diverted sales in proportion to the other products’ quantity shares. When the off-diagonal diversion ratios in a row sum to less than one, some lost sales leave the modeled products. With <code>symmetry = TRUE</code>, the constructor also imposes <span class="math inline">\(B_{ij}=B_{ji}\)</span>. Once the slopes are known, <span class="math inline">\(a=q-Bp\)</span> matches the observed quantities. Symmetry permits a path-independent welfare calculation.</p>
+<p>Whether slopes or elasticities remain constant matters when prices move far from their observed levels. Linear demand can predict negative quantities, so the price solver can impose nonnegativity. In log-linear demand, <span class="math inline">\(\log q_i=a_i+\sum_j B_{ij}\log p_j\)</span>, each <span class="math inline">\(B_{ij}\)</span> is an elasticity. Thus a given percentage price increase has the same proportional effect on quantity along the curve. At the observed market the corresponding diversion is <span class="math inline">\(D^q_{ij}=-B_{ji}q_j/(B_{ii}q_i)\)</span>. Quantity remains positive at positive prices, although the assumption of constant elasticities may be consequential for a large merger. With constant marginal cost and a fixed own-price elasticity <span class="math inline">\(B_{ii}\)</span>, a single-product rival outside the merger keeps its optimal price unchanged. Its output expands if the merging firms raise the prices of products that are substitutes for its own. The package does not compute CV for log-linear demand. <span class="citation">(Haefen <a href="#ref-Haefen2002" role="doc-biblioref">2002</a>)</span></p>
+</div>
+<div id="la-aids-pcaids-and-nested-pcaids" class="section level3">
+<h3>LA-AIDS, PCAIDS and nested PCAIDS</h3>
+<p>The linear approximate Almost Ideal Demand System (LA-AIDS) describes how buyers reallocate spending across products. Let <span class="math inline">\(w_i\)</span> be product <span class="math inline">\(i\)</span>’s share of spending on the inside goods. The specification used here omits product-specific income effects, so the change in shares between two price vectors is <span class="math inline">\(w(p&#39;)-w(p)=B\log(p&#39;/p)\)</span>. A dollar of spending lost by one product must turn up elsewhere in the budget, which requires each column of <span class="math inline">\(B\)</span> to sum to zero. Zero row sums make the shares invariant to a common rescaling of prices. Budget-share diversion from <span class="math inline">\(i\)</span> to <span class="math inline">\(j\)</span> is therefore <span class="math inline">\(-B_{ji}/B_{ii}\)</span>.</p>
+<p>To translate a change in spending share into a change in units, we also need the response of spending on the market as a whole. The <code>aids()</code> constructor uses margins and diversion restrictions to fit the scale of <span class="math inline">\(B\)</span> and the market elasticity <span class="math inline">\(\eta\)</span>. When observed margins come from products with similar shares, the pricing equations can be nearly collinear and yield an implausibly large absolute market elasticity, which can dampen predicted price effects. Margins from products with disparate shares or a supplied <code>mktElast</code> moment can help anchor the estimate. Observed prices identify the intercepts. A custom diversion matrix should respect adding up, price homogeneity and any symmetry the application assumes. See <code>?aids</code> for the calibration equations.</p>
+<p>Proportionally calibrated AIDS (PCAIDS) instead takes the own-price elasticity of one product and the industry elasticity as inputs. It assumes that spending diverted to other products is allocated in proportion to their shares. Nested PCAIDS allows diversion to depend on the groups to which the two products belong. There are <span class="math inline">\(G(G-1)/2\)</span> distinct pairs of groups for <span class="math inline">\(G\)</span> nests, so estimating those pair weights calls for additional margin information. Share data alone can support proportional price comparisons. For CV the package needs a fit with price levels. For large price changes, also check that predicted spending shares remain between zero and one. <span class="citation">(LaFrance <a href="#ref-LaFrance2004" role="doc-biblioref">2004</a>; Epstein and Rubinfeld <a href="#ref-Epstein2004" role="doc-biblioref">2004</a>)</span></p>
+</div>
+<div id="logit-and-nested-logit" class="section level3">
+<h3>Logit and nested Logit</h3>
+<p>Logit demand is based on a discrete choice model in which each consumer is willing to purchase at most a single unit of one product. If the consumer can also decline to buy, normalize the utility of that outside option to zero. Writing <span class="math inline">\(v_i=\delta_i+\alpha(p_i-p_0)\)</span> for product <span class="math inline">\(i\)</span>’s mean utility gives <span class="math inline">\(s_i=\exp(v_i)/(1+\sum_j\exp(v_j))\)</span>. Its probability of purchase is also its quantity share. In an output market <span class="math inline">\(\alpha&lt;0\)</span>, so raising <span class="math inline">\(p_i\)</span> makes <span class="math inline">\(i\)</span> less attractive. In an input market the quoted price is a payment to suppliers and a higher payment attracts supply. Supported input models can admit signed payment rates.</p>
+<p>The restriction that makes flat Logit easy to calibrate also determines its substitution pattern. Differentiating the share expression gives <span class="math inline">\(\partial s_j/\partial p_i=\alpha s_j(\mathbf{1}\{i=j\}-s_i)\)</span>. Hence, of the customers who leave <span class="math inline">\(i\)</span>, a fraction <span class="math inline">\(s_j/(1-s_i)\)</span> choose <span class="math inline">\(j\)</span>. Two alternatives with the same share attract equal numbers of these customers, however different their characteristics. When the outside share <span class="math inline">\(s_0\)</span> is known, any proposed <span class="math inline">\(\alpha\)</span> gives mean values <span class="math inline">\(\delta_i=\log(s_i/s_0)-\alpha(p_i-p_0)\)</span> that reproduce all the observed shares. The observed margins help select among those price coefficients. In a market with no outside good, omit the 1 from the denominator and set the mean value of one inside product to zero.</p>
+<p>By construction, Logit demand assumes that diversion occurs according to quantity share. One way to relax this assumption is to group products into <em>nests</em>, with products in the same nest assumed to be closer substitutes than products in different nests. For example, a customer who leaves one brand of regular coffee may be more likely to choose another regular coffee than a decaffeinated brand with the same market share.</p>
+<p>If <span class="math inline">\(H_g=\sum_{j\in g}\exp(v_j/\sigma_g)\)</span>, the probability of choosing product <span class="math inline">\(i\)</span> within group <span class="math inline">\(g\)</span> is <span class="math inline">\(s_{i\mid g}=\exp(v_i/\sigma_g)/H_g\)</span>. Multiplying by the probability of choosing the group, <span class="math inline">\(s_g=H_g^{\sigma_g}/(1+\sum_h H_h^{\sigma_h})\)</span>, gives its share of the whole market. The dissimilarity parameter satisfies <span class="math inline">\(0&lt;\sigma_g\le 1\)</span>. At one, the group contributes the flat Logit substitution pattern. Smaller values concentrate more diversion within the group. Products’ group assignments are supplied by the analyst. Estimating a separate parameter for each multi-product group requires margin data that distinguish substitution within and across those groups. In a group of one there is no such comparison, and the package sets its parameter to one. <span class="citation">(Werden and Froeb <a href="#ref-Werden1994" role="doc-biblioref">1994</a>)</span></p>
+</div>
+<div id="ces-and-nested-ces" class="section level3">
+<h3>CES and nested CES</h3>
+<p>Under CES demand consumers allocate expenditure across goods, so a product’s share measures its fraction of spending. A buyer who spends the same amount on a cheaper product obtains more units. This distinction matters both when preparing the calibration data and when valuing the sales a merger partner recaptures.</p>
+<p>Let <span class="math inline">\(a_i&gt;0\)</span> be a product quality weight and <span class="math inline">\(\gamma&gt;1\)</span> the output-market elasticity of substitution. With a normalized outside good, define <span class="math inline">\(x_i=a_i(p_i/p_0)^{1-\gamma}\)</span>. Product <span class="math inline">\(i\)</span> receives a fraction <span class="math inline">\(w_i=x_i/(1+\sum_j x_j)\)</span> of total spending. Dividing its expenditure by <span class="math inline">\(p_i\)</span> gives units sold. Given <span class="math inline">\(\gamma\)</span>, the observed share ratios identify relative quality weights, while margins provide information about <span class="math inline">\(\gamma\)</span> through the conduct equations. With positive outside expenditure, the stored <span class="math inline">\(\alpha=1/\sum_i w_i-1\)</span> is the baseline ratio of outside to inside expenditure. When there is no outside good, the quality weight of one inside product fixes the scale.</p>
+<p>Nested CES allows consumers to substitute more readily between goods in the same group. For an output market the within-group elasticity <span class="math inline">\(\sigma_g\)</span> exceeds the between-group elasticity <span class="math inline">\(\gamma\)</span>. The within-group spending share is <span class="math inline">\(a_i p_i^{1-\sigma_g}/H_g\)</span>, where <span class="math inline">\(H_g=\sum_{j\in g}a_j p_j^{1-\sigma_g}\)</span>. The group’s spending weight is proportional to <span class="math inline">\(H_g^{(1-\gamma)/(1-\sigma_g)}\)</span>. The default calibration uses a common within-group elasticity across multi-product nests. A single-product nest has no within-group elasticity to estimate. The zero stored for that nest in a fitted <code>CESNests</code> object marks the parameter as unidentified. <span class="citation">(Sheu <a href="#ref-Sheu2014" role="doc-biblioref">2014</a>)</span></p>
+</div>
+<div id="unknown-outside-share-and-capacities" class="section level3">
+<h3>Unknown outside share and capacities</h3>
+<p>In some markets the analyst knows each firm’s fraction of industry sales but has little evidence on how often consumers decide against purchasing any inside product. Those are different observations. If A accounts for half of all inside sales, its share among potential buyers could be 40% when eight buyers in ten buy inside, or 20% when only four in ten do. The relative shares of the inside goods alone cannot distinguish the two markets.</p>
+<p>The ALM variants use additional margin information to estimate the outside share. Write <span class="math inline">\(\tilde s_i\)</span> for the observed inside share and <span class="math inline">\(s_0\)</span> for the unknown fraction choosing the outside good. For a single-product firm with flat Logit demand, its level margin satisfies <span class="math inline">\(m_i p_i=-1/[\alpha(1-(1-s_0)\tilde s_i)]\)</span>. One margin supplies one equation in <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(s_0\)</span>. Margins for two firms with distinct shares can supply independent restrictions. When their shares are almost equal, a small measurement error in a margin can move the inferred outside share substantially. Under multiproduct ownership it is the independence of the portfolio pricing conditions that matters. Some ALM constructors can also use a known market elasticity. Inspect the fitted share, especially if the solution reaches a boundary.</p>
+<p>Holding the observed inside mix fixed, raising the outside share lowers inside recapture. For <span class="math inline">\(i\ne j\)</span>, the flat Logit diversion is <span class="math inline">\(D^q_{ij}=(1-s_0)\tilde s_j/[1-(1-s_0)\tilde s_i]\)</span>. As <span class="math inline">\(s_0\)</span> rises, the numerator falls and the denominator grows, so a merging partner recaptures fewer of the departing units. The two calibrations may also recover different price coefficients and costs. Simulation combines all of these changes.</p>
+<p>Capacity places a different restriction on the same substitution process. A rival operating at capacity has little room to serve customers who leave the merging firms. A merging firm that already turns customers away likewise has a different incentive to change its price. The <code>logit_cap</code> model compares each product’s unconstrained sales, <span class="math inline">\(M s_i(p)\)</span>, with its capacity in units. The potential market size <span class="math inline">\(M\)</span> equals observed inside sales (<code>insideSize</code>) divided by the total inside share. With a binding ceiling the observed price can reflect both production cost and the value of scarce capacity. An unconstrained pricing equation alone cannot separate them. Supply an observed margin for each product whose baseline sales equal its capacity, as required by the constructor. Use <code>Inf</code> for a product whose supply is unrestricted. <span class="citation">(Froeb, Tschantz, and Crooke <a href="#ref-Froeb2003" role="doc-biblioref">2003</a>)</span></p>
+</div>
+<div id="blp-and-the-numerical-integration-rule" class="section level3">
+<h3>BLP and the numerical integration rule</h3>
+<p>Two buyers can purchase the same brand at today’s prices yet respond quite differently to a price increase. Random-coefficients Logit allows those differences to affect which rival gains the sale. In the price-only model, buyer type <span class="math inline">\(r\)</span> has price coefficient <span class="math inline">\(\alpha_r=\bar\alpha+\sigma z_r\)</span> and utility index <span class="math inline">\(v_{ir}=\delta_i+\alpha_r(p_i-p_0)\)</span>. Compute the Logit choice probabilities for each type, then average them using the population weights <span class="math inline">\(w_r\)</span> to obtain <span class="math inline">\(S_i=\sum_r w_r s_{ir}\)</span>. The same weights average the type-specific price derivatives. Buyers who were particularly likely to buy <span class="math inline">\(i\)</span> can therefore account for a disproportionate share of its substitution to <span class="math inline">\(j\)</span>. When the analyst supplies random tastes for characteristics, those interactions also enter each type’s utility. Nesting, when supplied, applies within each type before the probabilities are averaged. <span class="citation">(Berry, Levinsohn, and Pakes <a href="#ref-BerryLP1995" role="doc-biblioref">1995</a>)</span></p>
+<p>Calibration proceeds in two steps. For any proposed location <span class="math inline">\(\bar\alpha\)</span> and dispersion <span class="math inline">\(\sigma\)</span>, recover mean utilities that reproduce the shares, including the known outside share. The contraction increases a product’s mean utility when its predicted share is too small, using the difference between the log observed and predicted shares. The nested version scales that increment by the nesting parameter. Next, evaluate the margins implied by those utilities and price coefficients under the assumed conduct. <code>calibrate()</code> repeats the flat inversion as it searches for the location and dispersion that best match the observed margins. It requires prices, quantity shares summing to <span class="math inline">\(1-s_0\)</span>, an explicit <code>s0</code> and at least two usable proportional margins. The applicable pricing, quantity, auction or bargaining conditions determine what those margins imply. Bargaining also requires buyer bargaining powers.</p>
+<p>This procedure uses the BLP demand model to calibrate a single market. Econometric applications of BLP typically use price variation across markets and instruments for endogenous prices. Here the evidence about price sensitivity comes from margins and the assumed conduct. An excellent share fit is possible for many candidate distributions, since each candidate gets its own set of mean utilities. The comparison of margins is what can distinguish the candidates.</p>
+<p>Integration specifies how the model represents the population of buyers. Gauss-Hermite quadrature uses fixed points and weights for a normal distribution. Monte Carlo approximates the same averages with draws, while caller-supplied points and weights can describe a particular empirical distribution. The parameter <code>alphaMean</code> is the location of the coefficient. It equals the weighted average coefficient when the <span class="math inline">\(z_r\)</span> have weighted mean zero. Otherwise that average is <span class="math inline">\(\bar\alpha+\sigma\sum_r w_r z_r\)</span>. The available integration choices depend on what the analyst supplies.</p>
+<table>
+<colgroup>
+<col width="50%"></col>
+<col width="50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Route</th>
+<th align="left">Default and explicit choices</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Price-only <code>calibrate()</code> and <code>specify()</code></td>
+<td align="left"><code>integration = &quot;auto&quot;</code> uses 31 Gauss-Hermite nodes for the one-dimensional normal rule. Use <code>nNodes</code> to change the order, <code>&quot;monte-carlo&quot;</code> with <code>nDraws</code>, or <code>&quot;provided&quot;</code> with a vector in <code>draws</code> and optional <code>integrationWeights</code>. Fixed draws and weights are reused.</td>
+</tr>
+<tr class="even">
+<td align="left">Supplied demographic, random-characteristic or nested BLP through <code>specify()</code></td>
+<td align="left">Demographic and characteristic models are available for Bertrand, Cournot and monopolistic competition. Use an explicit rule for reproducibility. <code>&quot;auto&quot;</code> uses Gauss-Hermite through two active dimensions and Monte Carlo above two; order defaults are 31 in one dimension and 15 per axis in two. Two-factor supplied points use a matrix with one draw per row and factor columns in canonical price, demographic, characteristic order.</td>
+</tr>
+<tr class="odd">
+<td align="left">Compatibility <code>sim(demand = &quot;BLP&quot;)</code> and the supplied-parameter constructor</td>
+<td align="left">Put integration and demand settings in <code>demand.param</code>. Multidimensional construction through this interface generally defaults to Monte Carlo, with an automatic normal quadrature exception for a single active demographic coordinate and zero random price scale. Explicit <code>nDraws</code> with no rule retains the historical Monte Carlo intent where it selects that route.</td>
+</tr>
+<tr class="even">
+<td align="left"><code>calcBLPintegration()</code></td>
+<td align="left">Applies the public rule selector. Monte Carlo uses 5,000 draws by default when none are supplied. <code>draws</code> or <code>consDraws</code> are one-dimensional points, while <code>integrationPoints</code> supports two-column matrices. The returned normalized weights are part of the model.</td>
+</tr>
+</tbody>
+</table>
+<p>A slow inversion and a poorly identified dispersion require different diagnostics. For the inversion, the observed price-only calibration uses ordinary fixed-point iteration (tolerance <span class="math inline">\(10^{-10}\)</span>, at most 2,000 iterations by default). When <code>specify()</code> recovers missing <code>meanval</code> in the supplied price-only model, its default is a damped iteration with the same tolerance and a limit of 1,200 iterations. When the direct constructor uses supplied parameters, <code>calcSlopes()</code> also defaults to damping and accepts <code>contractionMethod = &quot;squarem&quot;</code> for acceleration with a damped fallback. The share calculations evaluate log-sums relative to their maximum so that large utilities can be compared without overflowing. See <code>?calcMeanval</code> for the separate exported inversion function.</p>
+<p>To see what the <em>margin</em> evidence identifies, consider a market with three products and four consumer types. Use <code>specify()</code> with known demand parameters, then read the shares and implied Bertrand margins from that market. Give <code>calibrate()</code> the resulting observations, ownership and integration rule. <code>profileBLP()</code> then holds dispersion fixed at a series of values and finds the best-fitting location at each one.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true"></a>blp_prices &lt;-<span class="st"> </span><span class="kw">c</span>(<span class="fl">1.5</span>, <span class="dv">2</span>, <span class="fl">2.6</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true"></a>blp_owners &lt;-<span class="st"> </span><span class="kw">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true"></a>draws &lt;-<span class="st"> </span><span class="kw">c</span>(<span class="op">-</span><span class="fl">1.5</span>, <span class="fl">-.5</span>, <span class="fl">.5</span>, <span class="fl">1.5</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true"></a>weights &lt;-<span class="st"> </span><span class="kw">c</span>(.<span class="dv">10</span>, <span class="fl">.20</span>, <span class="fl">.30</span>, <span class="fl">.40</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true"></a>benchmark &lt;-<span class="st"> </span><span class="kw">specify</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true"></a>  <span class="st">&quot;blp&quot;</span>, <span class="st">&quot;bertrand&quot;</span>, <span class="dt">prices =</span> blp_prices, <span class="dt">ownerPre =</span> blp_owners,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true"></a>  <span class="dt">parameters =</span> <span class="kw">list</span>(<span class="dt">alphaMean =</span> <span class="dv">-5</span>, <span class="dt">sigma =</span> <span class="fl">.8</span>, <span class="dt">meanval =</span> <span class="kw">c</span>(<span class="fl">8.5</span>, <span class="fl">8.15</span>, <span class="fl">7.85</span>)),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true"></a>  <span class="dt">integration =</span> <span class="st">&quot;provided&quot;</span>, <span class="dt">draws =</span> draws, <span class="dt">integrationWeights =</span> weights</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true"></a>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true"></a><span class="co">#&gt; Warning in validityMethod(as(object, superClass)): &#39;ownerPost&#39; and &#39;ownerPre&#39;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true"></a><span class="co">#&gt; are the same</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true"></a><span class="co">#&gt; Warning in validityMethod(as(object, superClass)): &#39;ownerPost&#39; and &#39;ownerPre&#39;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true"></a><span class="co">#&gt; are the same</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true"></a>blp_shares &lt;-<span class="st"> </span><span class="kw">calcShares</span>(benchmark)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true"></a>blp &lt;-<span class="st"> </span><span class="kw">calibrate</span>(</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true"></a>  <span class="st">&quot;blp&quot;</span>, <span class="st">&quot;bertrand&quot;</span>, <span class="dt">prices =</span> blp_prices, <span class="dt">shares =</span> blp_shares,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true"></a>  <span class="dt">margins =</span> <span class="kw">calcMargins</span>(benchmark), <span class="dt">ownerPre =</span> blp_owners, <span class="dt">s0 =</span> <span class="dv">1</span> <span class="op">-</span><span class="st"> </span><span class="kw">sum</span>(blp_shares),</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true"></a>  <span class="dt">integration =</span> <span class="st">&quot;provided&quot;</span>, <span class="dt">draws =</span> draws, <span class="dt">integrationWeights =</span> weights</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true"></a>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true"></a><span class="co">#&gt; Warning in validityMethod(as(object, superClass)): &#39;ownerPost&#39; and &#39;ownerPre&#39;</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true"></a><span class="co">#&gt; are the same</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true"></a><span class="kw">unlist</span>(<span class="kw">coef</span>(blp)[<span class="kw">c</span>(<span class="st">&quot;alphaMean&quot;</span>, <span class="st">&quot;sigma&quot;</span>)])</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true"></a><span class="co">#&gt;  alphaMean      sigma </span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true"></a><span class="co">#&gt; -4.9998961  0.7999599</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true"></a><span class="kw">profileBLP</span>(blp, <span class="kw">c</span>(<span class="dv">0</span>, <span class="fl">.4</span>, <span class="fl">.8</span>, <span class="fl">1.2</span>))</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true"></a><span class="co">#&gt;   sigma alphaMean    objective convergence</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true"></a><span class="co">#&gt; 1   0.0 -3.809334 8.529258e-04           0</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true"></a><span class="co">#&gt; 2   0.4 -4.181003 3.656809e-04           0</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true"></a><span class="co">#&gt; 3   0.8 -5.000000 1.649304e-15           0</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true"></a><span class="co">#&gt; 4   1.2 -6.188226 2.619792e-04           0</span></span></code></pre></div>
+<p>The four types have a weighted mean draw of .5. The location of −5 and dispersion of .8 used to generate the market therefore imply an average price coefficient of −4.6. The margin objective is smallest near the generating dispersion. If the profile were almost flat between zero and .8, the same shares and margins would give little reason to prefer heterogeneous over homogeneous demand. Inspect <code>summary(blp)$diagnostics$identification</code> for the sensitivity of the margin equations and check how much weight the fitted distribution puts on positive price coefficients in an output market. An identical-ownership warning at calibration refers to the unchanged baseline owners. The profile itself varies the demand parameters.</p>
+</div>
+</div>
+<div id="competitive-conduct" class="section level2">
+<h2>Competitive conduct</h2>
+<div id="price-setting-quantity-setting-and-an-atomistic-benchmark" class="section level3">
+<h3>Price setting, quantity setting and an atomistic benchmark</h3>
+<p>In the Bertrand game a firm considering a price increase asks where its lost sales would go. In the Cournot game the firm chooses how much to produce, taking rival quantities as given. Selling another unit brings in <span class="math inline">\(p_i\)</span> and costs <span class="math inline">\(c_i\)</span>, but it can also depress the prices received on units the firm would have sold anyway. For a differentiated product with full control over its own output, the interior quantity condition is <span class="math inline">\(p_i-c_i+\sum_j\Omega_{ij}q_j(\partial p_j/\partial q_i)=0\)</span>. Here it is the effect of output on price that matters. Differentiated Logit and BLP obtain it by inverting demand derivatives, while CES uses its inverse-demand expression. After a merger the firm accounts for the effect on the prices of its partner’s products as well as its own.</p>
+<p>In general Cournot, firms simultaneously set the amount of each product produced at each plant in order to maximize their profits. All plants producing good <span class="math inline">\(i\)</span> receive a common price determined by their combined output <span class="math inline">\(Q_i=\sum_a q_{ai}\)</span>. Inverse demand can be linear, <span class="math inline">\(p_i=a_i+b_i Q_i\)</span>, or isoelastic, <span class="math inline">\(p_i=\exp(a_i)Q_i^{b_i}\)</span>. Each plant has its own cost technology, and the firm takes account of revenue at all the plants it controls. This is why the constructor asks for plant-level quantities even when prices are observed only by market. Margins, cost information or demand elasticities supply the additional restrictions needed to calibrate the particular specification.</p>
+<p>Timing also matters. In a Stackelberg quantity game a leader commits output before the followers choose theirs. The leader takes account of how the followers will respond to its commitment, while each follower treats the leader’s output as given. Changing which firm moves first can therefore change prices without any change in ownership.</p>
+<p>Monopolistic competition provides a useful benchmark for how much of the predicted price increase comes from common ownership. Each product is priced independently, taking the aggregate demand index as given. This yields the output price <span class="math inline">\(c_i-1/\alpha\)</span> for flat Logit and <span class="math inline">\(c_i/(1-1/\gamma)\)</span> for flat CES. For BLP the perceived own derivative averages <span class="math inline">\(\alpha_r s_{ir}\)</span> across buyers with each type’s index held fixed. Since no other product’s margin enters the pricing decision, transferring ownership alone leaves these prices unchanged. A change in costs can still affect them.</p>
+</div>
+<div id="procurement-auctions-and-bargaining" class="section level3">
+<h3>Procurement auctions and bargaining</h3>
+<p>Suppose that a buyer wants one unit and that suppliers can offer products of different quality. In a second-score procurement auction the buyer ranks each offer by the value of the product less the requested payment. Each supplier can offer the product in its portfolio that generates the greatest surplus at cost. The winning supplier receives the payment at which the buyer would be indifferent between its product and the best independently available alternative, including self-supply when available. If two suppliers merge, yesterday’s runner-up can become another product of the winner. With unchanged costs and products the same good may still win, but the next independent offer can leave the buyer paying more.</p>
+<p>Shares in this model are win probabilities. An average payment <em>when a product wins</em> answers a different question from its expected contribution to spending across <em>all</em> procurement opportunities. The latter weights the conditional payment by the probability of winning. For flat and nested Logit auctions, supply conditional margins in units of price and cost changes in levels. The CES auction constructors take proportional margins and proportional cost changes. Observed-data BLP auction calibration also uses proportional margins. <span class="citation">(Asker and Cantillon <a href="#ref-asker2008" role="doc-biblioref">2008</a>; Miller <a href="#ref-miller2014" role="doc-biblioref">2014</a>)</span></p>
+<p>Now suppose the buyer wants a homogeneous product and invites bids from suppliers with different capacities. In a second-price procurement auction, the lowest qualifying bid wins and the winner receives the lower of the second-lowest bid and the buyer’s reserve. When no bid meets the reserve the buyer can self-supply. Each bidder has an incentive to bid its cost. Capacity <span class="math inline">\(t_i\)</span> gives bidder <span class="math inline">\(i\)</span> more opportunities to draw a low cost. Thus if an individual draw has distribution <span class="math inline">\(F\)</span>, the bidder’s minimum has distribution <span class="math inline">\(G_i(c)=1-[1-F(c)]^{t_i}\)</span>. A merger pools the bidders’ capacities and removes an independent bid. Use absolute capacities when evaluating <span class="math inline">\(G_i\)</span>. Conditional on a purchase, bidder <span class="math inline">\(i\)</span> wins a fraction <span class="math inline">\(t_i/\sum_j t_j\)</span> of the time. Multiplying by the probability of purchase gives its win share across all opportunities. The reserve, purchase frequency and seller margins can help distinguish cost distributions that otherwise produce similar payments. The observations required depend on the number of parameters in the selected family. <span class="citation">(Waehrer and Perry <a href="#ref-WaehrP2003" role="doc-biblioref">2003</a>)</span></p>
+<p>In a bilateral negotiation the buyer and seller must agree on a price. What would each earn if the negotiation failed? The buyer may turn to another product, and the seller may still earn a margin if it owns that alternative. These <em>disagreement payoffs</em> determine each side’s gain from reaching an agreement. If the gains are <span class="math inline">\(G_B\)</span> for the buyer and <span class="math inline">\(G_S\)</span> for the seller, the Nash price maximizes <span class="math inline">\(G_B^\beta G_S^{1-\beta}\)</span>, where <span class="math inline">\(\beta\)</span> is the supplied buyer bargaining power. Acquiring a close substitute can improve the seller’s fallback position even with bargaining power held fixed. Logit and CES bargaining use their respective demand systems to value the alternatives. Second-score bargaining splits the gains available over the next-best competing offer.</p>
+</div>
+<div id="compare-conduct-using-the-same-market-observations" class="section level3">
+<h3>Compare conduct using the same market observations</h3>
+<p>Suppose prices and shares are observed for all three products, but the only margin observation is 40% for product 1. Its price of 2 then implies a marginal cost of 1.20. Can the models agree on that observation and still disagree about a merger? We first calibrate each retail model to the same data, check the fitted margin and shares, and then transfer B’s product to A. The comparison reports the cost of product 2, whose margin is unobserved. The Cournot optimizer can warn that its line search terminated abnormally. Before interpreting the predictions, compare the fitted margin and shares with the observations.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true"></a>prices &lt;-<span class="st"> </span><span class="kw">c</span>(<span class="dv">2</span>, <span class="fl">2.2</span>, <span class="fl">2.5</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true"></a>shares &lt;-<span class="st"> </span><span class="kw">c</span>(.<span class="dv">35</span>, <span class="fl">.25</span>, <span class="fl">.20</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true"></a>margins &lt;-<span class="st"> </span><span class="kw">c</span>(.<span class="dv">40</span>, <span class="ot">NA</span>, <span class="ot">NA</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true"></a>owners &lt;-<span class="st"> </span><span class="kw">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true"></a>fit_b &lt;-<span class="st"> </span><span class="kw">calibrate</span>(<span class="st">&quot;logit&quot;</span>, <span class="st">&quot;bertrand&quot;</span>, <span class="dt">prices =</span> prices, <span class="dt">shares =</span> shares,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true"></a>                   <span class="dt">margins =</span> margins, <span class="dt">ownerPre =</span> owners, <span class="dt">insideSize =</span> <span class="dv">100</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true"></a>fit_c &lt;-<span class="st"> </span><span class="kw">calibrate</span>(<span class="st">&quot;logit&quot;</span>, <span class="st">&quot;cournot&quot;</span>, <span class="dt">prices =</span> prices, <span class="dt">shares =</span> shares,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true"></a>                   <span class="dt">margins =</span> margins, <span class="dt">ownerPre =</span> owners, <span class="dt">insideSize =</span> <span class="dv">100</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true"></a><span class="co">#&gt; Warning in .local(object, ...): &#39;calcSlopes&#39; nonlinear solver may not have</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true"></a><span class="co">#&gt; successfully converge. Reason: &#39;ERROR: ABNORMAL_TERMINATION_IN_LNSRCH&#39;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true"></a>fit_m &lt;-<span class="st"> </span><span class="kw">calibrate</span>(<span class="st">&quot;logit&quot;</span>, <span class="st">&quot;moncom&quot;</span>, <span class="dt">prices =</span> prices, <span class="dt">shares =</span> shares,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true"></a>                   <span class="dt">margins =</span> margins, <span class="dt">ownerPre =</span> owners, <span class="dt">insideSize =</span> <span class="dv">100</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true"></a><span class="kw">rbind</span>(<span class="dt">observed =</span> shares, <span class="dt">Bertrand =</span> <span class="kw">calcShares</span>(fit_b),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true"></a>      <span class="dt">Cournot =</span> <span class="kw">calcShares</span>(fit_c), <span class="dt">Atomistic =</span> <span class="kw">calcShares</span>(fit_m))</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true"></a><span class="co">#&gt;           Prod1 Prod2 Prod3</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true"></a><span class="co">#&gt; observed   0.35  0.25   0.2</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true"></a><span class="co">#&gt; Bertrand   0.35  0.25   0.2</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true"></a><span class="co">#&gt; Cournot    0.35  0.25   0.2</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true"></a><span class="co">#&gt; Atomistic  0.35  0.25   0.2</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true"></a><span class="kw">data.frame</span>(</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true"></a>  <span class="dt">conduct =</span> <span class="kw">c</span>(<span class="st">&quot;Bertrand&quot;</span>, <span class="st">&quot;Cournot&quot;</span>, <span class="st">&quot;Atomistic&quot;</span>),</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true"></a>  <span class="dt">margin_1_pct =</span> <span class="dv">100</span> <span class="op">*</span><span class="st"> </span><span class="kw">c</span>(<span class="kw">calcMargins</span>(fit_b)[[<span class="dv">1</span>]], <span class="kw">calcMargins</span>(fit_c)[[<span class="dv">1</span>]],</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true"></a>                         <span class="kw">calcMargins</span>(fit_m)[[<span class="dv">1</span>]]),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true"></a>  <span class="dt">alpha =</span> <span class="kw">c</span>(<span class="kw">coef</span>(fit_b)<span class="op">$</span>alpha, <span class="kw">coef</span>(fit_c)<span class="op">$</span>alpha, <span class="kw">coef</span>(fit_m)<span class="op">$</span>alpha),</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true"></a>  <span class="dt">cost_2 =</span> <span class="kw">c</span>(<span class="kw">calcMC</span>(fit_b)[[<span class="dv">2</span>]], <span class="kw">calcMC</span>(fit_c)[[<span class="dv">2</span>]], <span class="kw">calcMC</span>(fit_m)[[<span class="dv">2</span>]])</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true"></a>)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true"></a><span class="co">#&gt;     conduct margin_1_pct     alpha   cost_2</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true"></a><span class="co">#&gt; 1  Bertrand      39.9998 -1.923086 1.506670</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true"></a><span class="co">#&gt; 2   Cournot      40.0000 -3.437500 1.545455</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true"></a><span class="co">#&gt; 3 Atomistic      40.0000 -1.250000 1.400000</span></span></code></pre></div>
+<p>Each retail model matches A’s observed margin to within 0.001 percentage point and reproduces the observed shares to numerical precision. B’s fitted unit cost is about 1.51 under Bertrand, 1.55 under Cournot and 1.40 under monopolistic competition. That difference can arise even with an exact fit to A’s margin because B’s cost was unobserved.</p>
+<p>Simulate the same merger from each fit and compare the percentage price changes. The Laspeyres index holds baseline quantities fixed and measures how much the cost of that basket changes at the new prices.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true"></a>proposal &lt;-<span class="st"> </span><span class="kw">counterfactual</span>(<span class="dt">ownership =</span> <span class="kw">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;C&quot;</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true"></a>merger_b &lt;-<span class="st"> </span><span class="kw">simulate</span>(fit_b, proposal)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true"></a>merger_c &lt;-<span class="st"> </span><span class="kw">simulate</span>(fit_c, proposal)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true"></a>merger_m &lt;-<span class="st"> </span><span class="kw">simulate</span>(fit_m, proposal)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true"></a><span class="kw">rbind</span>(<span class="dt">Bertrand =</span> <span class="dv">100</span> <span class="op">*</span><span class="st"> </span><span class="kw">calcPriceDelta</span>(merger_b),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true"></a>      <span class="dt">Cournot =</span> <span class="dv">100</span> <span class="op">*</span><span class="st"> </span><span class="kw">calcPriceDelta</span>(merger_c),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true"></a>      <span class="dt">Atomistic =</span> <span class="dv">100</span> <span class="op">*</span><span class="st"> </span><span class="kw">calcPriceDelta</span>(merger_m))</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true"></a><span class="co">#&gt;               [,1]      [,2]     [,3]</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true"></a><span class="co">#&gt; Bertrand  10.73205 14.604868 1.600601</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true"></a><span class="co">#&gt; Cournot    3.40785  9.709616 0.000000</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true"></a><span class="co">#&gt; Atomistic  0.00000  0.000000 0.000000</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true"></a><span class="dv">100</span> <span class="op">*</span><span class="st"> </span><span class="kw">c</span>(</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true"></a>  <span class="dt">Bertrand =</span> <span class="kw">calcPriceDelta</span>(merger_b, <span class="dt">market =</span> <span class="ot">TRUE</span>, <span class="dt">index =</span> <span class="st">&quot;laspeyres&quot;</span>),</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true"></a>  <span class="dt">Cournot =</span> <span class="kw">calcPriceDelta</span>(merger_c, <span class="dt">market =</span> <span class="ot">TRUE</span>, <span class="dt">index =</span> <span class="st">&quot;laspeyres&quot;</span>),</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true"></a>  <span class="dt">Atomistic =</span> <span class="kw">calcPriceDelta</span>(merger_m, <span class="dt">market =</span> <span class="ot">TRUE</span>, <span class="dt">index =</span> <span class="st">&quot;laspeyres&quot;</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true"></a>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true"></a><span class="co">#&gt;  Bertrand   Cournot Atomistic </span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true"></a><span class="co">#&gt;  9.340235  4.414734  0.000000</span></span></code></pre></div>
+<p>After the acquisition, A’s price rises by 10.7% under Bertrand and 3.4% under differentiated Cournot. Under monopolistic competition its price stays fixed, since A’s pricing condition still concerns only its own product.</p>
+<p>An analyst who already accepts the Bertrand demand estimate may want to change the conduct assumption while retaining that demand curve. The registered translation to Cournot does this by recovering the costs that support the baseline under quantity competition. Compare those results with the Cournot model calibrated directly from the observations. The translation may warn that it ignores the supplied shares because the retained Logit demand parameters already determine shares at the given prices.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true"></a>cournot_translation &lt;-<span class="st"> </span><span class="kw">respecify</span>(fit_b, <span class="dt">conduct =</span> <span class="st">&quot;cournot&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true"></a><span class="co">#&gt; Warning in get(&quot;.sim_legacy&quot;, envir = asNamespace(&quot;antitrust&quot;), inherits =</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true"></a><span class="co">#&gt; FALSE)(...): &#39;shares&#39; argument is only used for BLP demand (for BLP contraction</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true"></a><span class="co">#&gt; mapping). For &#39;Logit&#39;, shares will be ignored.</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true"></a>translated_merger &lt;-<span class="st"> </span><span class="kw">simulate</span>(cournot_translation, proposal)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true"></a><span class="dv">100</span> <span class="op">*</span><span class="st"> </span><span class="kw">c</span>(<span class="dt">calibrated =</span> <span class="kw">calcPriceDelta</span>(merger_c)[[<span class="dv">1</span>]],</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true"></a>        <span class="dt">translated =</span> <span class="kw">calcPriceDelta</span>(translated_merger)[[<span class="dv">1</span>]])</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true"></a><span class="co">#&gt; calibrated translated </span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true"></a><span class="co">#&gt;   3.407850   6.091503</span></span></code></pre></div>
+<p>With the translated demand curve, Cournot competition gives a 6.1% increase in A’s price, compared with 3.4% when Cournot is calibrated directly.</p>
+<p>To make a procurement comparison, interpret the shares as the fractions of opportunities on which each product wins and the prices as payments conditional on winning. Product 1’s observed proportional margin of .40 at a price of 2 becomes a conditional level margin of .80. A product’s contribution to expected payment per opportunity then equals its conditional price times its win probability.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true"></a>auction_fit &lt;-<span class="st"> </span><span class="kw">calibrate</span>(<span class="st">&quot;logit&quot;</span>, <span class="st">&quot;auction2nd&quot;</span>, <span class="dt">prices =</span> prices, <span class="dt">shares =</span> shares,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true"></a>                         <span class="dt">margins =</span> prices <span class="op">*</span><span class="st"> </span>margins, <span class="dt">ownerPre =</span> owners, <span class="dt">insideSize =</span> <span class="dv">100</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true"></a>auction_result &lt;-<span class="st"> </span><span class="kw">simulate</span>(auction_fit, proposal)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true"></a><span class="kw">data.frame</span>(</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true"></a>  <span class="dt">win_probability =</span> <span class="kw">calcShares</span>(auction_result, <span class="ot">FALSE</span>, <span class="dt">revenue =</span> <span class="ot">FALSE</span>),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true"></a>  <span class="dt">conditional_price_pre =</span> <span class="kw">calcPrices</span>(auction_result, <span class="ot">TRUE</span>, <span class="dt">exAnte =</span> <span class="ot">FALSE</span>),</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true"></a>  <span class="dt">conditional_price_post =</span> <span class="kw">calcPrices</span>(auction_result, <span class="ot">FALSE</span>, <span class="dt">exAnte =</span> <span class="ot">FALSE</span>),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true"></a>  <span class="dt">expected_payment_post =</span> <span class="kw">calcPrices</span>(auction_result, <span class="ot">FALSE</span>, <span class="dt">exAnte =</span> <span class="ot">TRUE</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true"></a>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true"></a><span class="co">#&gt;       win_probability conditional_price_pre conditional_price_post</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true"></a><span class="co">#&gt; Prod1            0.35                   2.0               2.192617</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true"></a><span class="co">#&gt; Prod2            0.25                   2.2               2.444667</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true"></a><span class="co">#&gt; Prod3            0.20                   2.5               2.500000</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true"></a><span class="co">#&gt;       expected_payment_post</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true"></a><span class="co">#&gt; Prod1             0.7674159</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true"></a><span class="co">#&gt; Prod2             0.6111668</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true"></a><span class="co">#&gt; Prod3             0.5000000</span></span></code></pre></div>
+<p>Changing the second score can raise conditional payments even if the efficient allocation is unchanged. In this auction, the allocation depends on the score from willingness to pay net of cost. The merger changes the set of independent offers that determine the price.</p>
+</div>
+</div>
+<div id="welfare-and-screening" class="section level2">
+<h2>Welfare and screening</h2>
+<p>How much would consumers have to receive after a merger to be as well off as before it? Compensating variation (CV) answers this question at the new prices and with the products that remain available. In an ordinary output market a positive value is the amount needed to compensate consumers for a loss. For Logit, let <span class="math inline">\(L\)</span> be the log of the sum of exponentiated utilities over the available alternatives, including the outside good when one exists. Per-buyer compensation is <span class="math inline">\((L_{\mathrm{post}}-L_{\mathrm{pre}})/\alpha\)</span>. Nested Logit uses the corresponding group inclusive values. For BLP, compute the compensation for each consumer type using its own price coefficient and then take the weighted average. With <code>s0 = 0</code>, buyers must choose an inside good in both states.</p>
+<p>The units of <code>CV()</code> follow from the information supplied. For example, Logit can report compensation per potential buyer when the number of buyers is unknown. CES and LA-AIDS use an expenditure function and can express the change as a percentage of spending when its level is unknown. Some models require additional data before they can report welfare at all. For symmetric linear demand the change can be obtained by integrating demand, and general Cournot reports the change by homogeneous market. In a second-score Logit auction the buyer’s welfare depends on the surplus of the winning product and the share captured by the supplier. Posted-price formulas would miss the way the payment depends on the next-best competing offer.</p>
+<p>A scale check for a small isolated output price increase is that the increase in compensation per unit of price change tends to baseline quantity. For flat and nested CES at posted output prices, compensation is <span class="math inline">\(E_0(P_1/P_0-1)\)</span>, where <span class="math inline">\(P_t\)</span> is the unit-expenditure index including the outside good and <span class="math inline">\(E_0\)</span> is total baseline spending. If inside goods account for 80% of spending and inside sales are 100, use <span class="math inline">\(E_0=125\)</span>. The share of expenditure spent on product <span class="math inline">\(i\)</span>, times <span class="math inline">\(E_0/p_i\)</span>, gives the baseline quantity against which to check the derivative. The input CES and second-score CES price indices retain their historical scaling.</p>
+<p>Producer surplus is revenue less variable cost. If a seller retains fraction <span class="math inline">\(r_i\)</span> of the price of product <span class="math inline">\(i\)</span>, its contribution to profit is <span class="math inline">\((r_i p_i-c_i)q_i=r_i(p_i-\kappa_i)q_i\)</span>, with effective cost <span class="math inline">\(\kappa_i=c_i/r_i\)</span>. A sale diverted to another product of the same firm can therefore earn a different retained margin. Supply baseline retention when calibrating ordinary Logit-Bertrand from observed margins. In general Cournot, evaluate each plant’s variable costs at its output. In a capacity auction, sum sellers’ <em>ex ante</em> surplus to measure their aggregate gain per procurement opportunity. To calculate a change in total surplus, subtract consumer compensation from the change in producer surplus after putting both on the same market and monetary scale.</p>
+<p>For some acquisitions there is insufficient information to simulate a new equilibrium, yet evidence on the merging parties’ products can still inform the analysis. Upward pricing pressure asks whether the merged firm would gain by raising a price while all prices are still at their pre-merger levels. In a simple two-product merger, the conventional per-unit pressure term values sales diverted to the partner at its level margin and credits any saving on the original product’s marginal cost. <code>upp.bertrand()</code> takes prices, margins and quantity diversion as inputs. On a fitted Bertrand model, <code>upp()</code> instead reports the change in the portfolio profit derivative, scaled by the baseline quantity denominator used for shares. Its sign gives the direction of the local incentive. Predicting the eventual price requires solving for the responses of the merged firm and its rivals.</p>
+<p>A compensating marginal cost reduction (CMCR) measures how far marginal costs would have to fall to offset the merger incentive. In a Bertrand model, ask what margin the merged firm would choose at the original prices. The increase over the original level margin is the required unit cost reduction. The default display expresses it as a percentage of baseline cost, which can be compared with evidence of merger-specific savings.</p>
+<p>For two single-product firms in a homogeneous Cournot market, an extra unit sold by A depresses the price on B’s output as well as A’s. At the original quantities, A therefore needs a cost saving equal to <span class="math inline">\(s_B/|\eta|\)</span> times the market price, where <span class="math inline">\(s_B\)</span> is B’s market share and <span class="math inline">\(|\eta|\)</span> the absolute market elasticity. With several merging firms, sum the shares of A’s partners. The fitted Cournot screen uses the actual ownership change and plant quantities in each market. Its cost-relative market percentage divides total required savings by the original cost of the affected units. <span class="citation">(Farrell and Shapiro <a href="#ref-Farrell2010a" role="doc-biblioref">2010</a>; Jaffe and Weyl <a href="#ref-Jaffe2012" role="doc-biblioref">2012</a>; Werden <a href="#ref-Werden1996" role="doc-biblioref">1996</a>; Froeb and Werden <a href="#ref-Froeb1998" role="doc-biblioref">1998</a>)</span></p>
+<p>Concentration and market definition answer two further questions. The Herfindahl–Hirschman Index (HHI) summarizes how sales in a proposed market are distributed across owners. Choose the market first, then use a common basis for all shares, whether units or revenue. The hypothetical monopolist test (<code>HypoMonTest()</code>) asks whether common control of a <em>candidate</em> set would make a specified price increase profitable with outsiders’ actions held fixed. Because the test evaluates a fitted demand system, the candidate set can include only products represented in the market being tested. The package’s 2023 option looks for a qualifying increase on any candidate product. Its 2010 option looks among the merging parties’ products in that set. An increase equal to the threshold qualifies. In an input market the corresponding experiment considers a reduction in the payment to suppliers. Use <code>calcPriceDeltaHypoMon()</code> for proportional changes from positive prices or rates, and <code>calcPricesHypoMon()</code> for levels when a baseline rate is zero or negative. These calculations address the modeled price incentive within a broader assessment of market definition.</p>
+<p><a href="https://www.justice.gov/atr/horizontal-merger-guidelines-08192010">2010 Guidelines, section 4.1.1</a>, <a href="https://www.justice.gov/atr/merger-guidelines/tools/market-definition">2023 Guidelines, section 4.3.A</a>.</p>
+</div>
+<div id="find-an-implemented-model" class="section level2">
+<h2>Find an implemented model</h2>
+<p>Use the table to find a model that answers your economic question and accepts the evidence you have. For example, the calibration column identifies models that can fit observations, whereas the specification column identifies those that accept structural parameters. A direct constructor may offer additional options. To see which rows can also generate equilibrium prices from synthetic shares, costs and a reference margin, examine <code>supportedModels()[c(&quot;demand&quot;, &quot;conduct&quot;, &quot;variant&quot;, &quot;observed_synthetic&quot;)]</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th align="left">demand</th>
+<th align="left">conduct</th>
+<th align="left">variant</th>
+<th align="left">class</th>
+<th align="left">calibrate</th>
+<th align="left">specify</th>
+<th align="left">simulate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">linear</td>
+<td align="left">bertrand</td>
+<td align="left">standard</td>
+<td align="left">Linear</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">aids</td>
+<td align="left">bertrand</td>
+<td align="left">standard</td>
+<td align="left">AIDS</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">loglin</td>
+<td align="left">bertrand</td>
+<td align="left">standard</td>
+<td align="left">LogLin</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">logit</td>
+<td align="left">bertrand</td>
+<td align="left">standard</td>
+<td align="left">Logit</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">logit</td>
+<td align="left">moncom</td>
+<td align="left">standard</td>
+<td align="left">MonComLogit</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">logit</td>
+<td align="left">cournot</td>
+<td align="left">standard</td>
+<td align="left">LogitCournot</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">logit</td>
+<td align="left">auction2nd</td>
+<td align="left">standard</td>
+<td align="left">Auction2ndLogit</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">logit</td>
+<td align="left">bargaining</td>
+<td align="left">standard</td>
+<td align="left">BargainingLogit</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">logit</td>
+<td align="left">bargaining2nd</td>
+<td align="left">standard</td>
+<td align="left">Bargaining2ndLogit</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">ces</td>
+<td align="left">bertrand</td>
+<td align="left">standard</td>
+<td align="left">CES</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">ces</td>
+<td align="left">moncom</td>
+<td align="left">standard</td>
+<td align="left">MonComCES</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">ces</td>
+<td align="left">cournot</td>
+<td align="left">standard</td>
+<td align="left">CESCournot</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">ces</td>
+<td align="left">auction2nd</td>
+<td align="left">standard</td>
+<td align="left">Auction2ndCES</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">ces</td>
+<td align="left">bargaining</td>
+<td align="left">standard</td>
+<td align="left">BargainingCES</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">ces</td>
+<td align="left">bargaining2nd</td>
+<td align="left">standard</td>
+<td align="left">Bargaining2ndCES</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">logit_nests</td>
+<td align="left">bertrand</td>
+<td align="left">standard</td>
+<td align="left">LogitNests</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">ces_nests</td>
+<td align="left">bertrand</td>
+<td align="left">standard</td>
+<td align="left">CESNests</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">logit_cap</td>
+<td align="left">bertrand</td>
+<td align="left">standard</td>
+<td align="left">LogitCap</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">pcaids</td>
+<td align="left">bertrand</td>
+<td align="left">standard</td>
+<td align="left">PCAIDS</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">pcaids_nests</td>
+<td align="left">bertrand</td>
+<td align="left">standard</td>
+<td align="left">PCAIDSNests</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">blp</td>
+<td align="left">bertrand</td>
+<td align="left">standard</td>
+<td align="left">LogitBLP</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">blp</td>
+<td align="left">moncom</td>
+<td align="left">standard</td>
+<td align="left">MonComBLP</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">blp</td>
+<td align="left">cournot</td>
+<td align="left">standard</td>
+<td align="left">CournotBLP</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">blp</td>
+<td align="left">auction2nd</td>
+<td align="left">standard</td>
+<td align="left">Auction2ndBLP</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">blp</td>
+<td align="left">bargaining</td>
+<td align="left">standard</td>
+<td align="left">BargainingBLP</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">auction2nd_cap</td>
+<td align="left">auction2nd</td>
+<td align="left">standard</td>
+<td align="left">Auction2ndCap</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">linear</td>
+<td align="left">cournot</td>
+<td align="left">standard</td>
+<td align="left">Cournot</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">loglin</td>
+<td align="left">cournot</td>
+<td align="left">standard</td>
+<td align="left">Cournot</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">linear</td>
+<td align="left">stackelberg</td>
+<td align="left">standard</td>
+<td align="left">Stackelberg</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">loglin</td>
+<td align="left">stackelberg</td>
+<td align="left">standard</td>
+<td align="left">Stackelberg</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">logit</td>
+<td align="left">bertrand</td>
+<td align="left">alm</td>
+<td align="left">LogitALM</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">logit</td>
+<td align="left">cournot</td>
+<td align="left">alm</td>
+<td align="left">LogitCournotALM</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">ces</td>
+<td align="left">bertrand</td>
+<td align="left">alm</td>
+<td align="left">CESALM</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">ces</td>
+<td align="left">cournot</td>
+<td align="left">alm</td>
+<td align="left">CESCournotALM</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">logit_nests</td>
+<td align="left">bertrand</td>
+<td align="left">alm</td>
+<td align="left">LogitNestsALM</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">logit_cap</td>
+<td align="left">bertrand</td>
+<td align="left">alm</td>
+<td align="left">LogitCapALM</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">logit</td>
+<td align="left">auction2nd</td>
+<td align="left">alm</td>
+<td align="left">Auction2ndLogitALM</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">ces</td>
+<td align="left">auction2nd</td>
+<td align="left">alm</td>
+<td align="left">Auction2ndCESALM</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">logit</td>
+<td align="left">bargaining</td>
+<td align="left">alm</td>
+<td align="left">BargainingLogitALM</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">ces</td>
+<td align="left">bargaining</td>
+<td align="left">alm</td>
+<td align="left">BargainingCESALM</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="references" class="section level2 unnumbered">
+<h2 class="unnumbered">References</h2>
+<div id="refs" class="references hanging-indent">
+<div id="ref-asker2008">
+<p>Asker, John, and Estelle Cantillon. 2008. “Properties of Scoring Auctions.” <em>The RAND Journal of Economics</em> 39 (1): 69–85.</p>
+</div>
+<div id="ref-BerryLP1995">
+<p>Berry, Steven, James Levinsohn, and Ariel Pakes. 1995. “Automobile Prices in Market Equilibrium.” <em>Econometrica: Journal of the Econometric Society</em> 63 (4): 841–90. <a href="https://doi.org/10.2307/2171802">https://doi.org/10.2307/2171802</a>.</p>
+</div>
+<div id="ref-Epstein2004">
+<p>Epstein, Roy J., and Daniel L. Rubinfeld. 2004. “Merger Simulation with Brand-Level Margin Data: Extending Pcaids with Nests.” <em>The B.E. Journal of Economic Analysis &amp; Policy</em> advances.4 (1): 2. <a href="https://doi.org/10.2202/1538-0637.1212">https://doi.org/10.2202/1538-0637.1212</a>.</p>
+</div>
+<div id="ref-Farrell2010a">
+<p>Farrell, Joseph, and Carl Shapiro. 2010. “Antitrust Evaluation of Horizontal Mergers: An Economic Alternative to Market Definition.” <em>The B.E. Journal of Theoretical Economics</em> 10 (1): 1–39. <a href="https://doi.org/10.2202/1935-1704.1563">https://doi.org/10.2202/1935-1704.1563</a>.</p>
+</div>
+<div id="ref-Froeb1998">
+<p>Froeb, Luke M., and Gregory J. Werden. 1998. “A Robust Test for Consumer Welfare Enhancing Mergers Among Sellers of a Homogeneous Product.” <em>Economics Letters</em> 58 (3): 367–69. <a href="https://doi.org/10.1016/S0165-1765(97)00287-5">https://doi.org/10.1016/S0165-1765(97)00287-5</a>.</p>
+</div>
+<div id="ref-Froeb2003">
+<p>Froeb, Luke, Steven Tschantz, and Philip Crooke. 2003. “Bertrand Competition with Capacity Constraints: Mergers Among Parking Lots.” <em>Journal of Econometrics</em> 113 (1): 49–67. <a href="https://doi.org/10.1016/S0304-4076(02)00166-5">https://doi.org/10.1016/S0304-4076(02)00166-5</a>.</p>
+</div>
+<div id="ref-Haefen2002">
+<p>Haefen, Roger H. von. 2002. “A Complete Characterization of the Linear, Log-Linear, and Semi-Log Incomplete Demand System Models.” <em>Journal of Agricultural and Resource Economics</em> 27 (02). <a href="https://doi.org/10.22004/ag.econ.31118">https://doi.org/10.22004/ag.econ.31118</a>.</p>
+</div>
+<div id="ref-Jaffe2012">
+<p>Jaffe, Sonia, and Eric G. Weyl. 2012. “The First-Order Approach to Merger Analysis.” Working Paper Series. <em>SSRN eLibrary</em>.</p>
+</div>
+<div id="ref-LaFrance2004">
+<p>LaFrance, Jeffrey T. 2004. “Integrability of the Linear Approximate Almost Ideal Demand System.” <em>Economics Letters</em> 84 (3): 297–303. <a href="https://doi.org/10.1016/j.econlet.2003.12.019">https://doi.org/10.1016/j.econlet.2003.12.019</a>.</p>
+</div>
+<div id="ref-miller2014">
+<p>Miller, Nathan H. 2014. “Modeling the Effects of Mergers in Procurement.” <em>International Journal of Industrial Organization</em> 37: 201–8.</p>
+</div>
+<div id="ref-Sheu2014">
+<p>Sheu, Gloria. 2014. “Price, Quality, and Variety: Measuring the Gains from Trade in Differentiated Products.” <em>American Economic Journal: Applied Economics</em> 6 (4): 66–105. <a href="https://doi.org/10.1257/app.6.4.66">https://doi.org/10.1257/app.6.4.66</a>.</p>
+</div>
+<div id="ref-WaehrP2003">
+<p>Waehrer, Keith, and Martin K. Perry. 2003. “The Effects of Mergers in Open-Auction Markets.” <em>The RAND Journal of Economics</em> 34 (2): 287–304.</p>
+</div>
+<div id="ref-Werden1996">
+<p>Werden, Gregory J. 1996. “A Robust Test for Consumer Welfare Enhancing Mergers Among Sellers of Differentiated Products.” <em>The Journal of Industrial Economics</em> 44 (4): pp. 409–13. <a href="https://www.jstor.org/stable/2950522">https://www.jstor.org/stable/2950522</a>.</p>
+</div>
+<div id="ref-Werden1994">
+<p>Werden, Gregory J, and Luke M Froeb. 1994. “The Effects of Mergers in Differentiated Products Industries: Logit Demand and Merger Policy.” <em>Journal of Law, Economics and Organization</em> 10 (2): 407–26. <a href="https://ideas.repec.org/a/oup/jleorg/v10y1994i2p407-26.html">https://ideas.repec.org/a/oup/jleorg/v10y1994i2p407-26.html</a>.</p>
+</div>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
